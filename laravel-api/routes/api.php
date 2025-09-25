@@ -2,40 +2,28 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\UsuarioController;
-use App\Http\Controllers\Api\AuthController; 
-use App\Http\Controllers\Api\TareaController; 
+
 /*
 |--------------------------------------------------------------------------
-| API Routes
+| Central API Routes
 |--------------------------------------------------------------------------
 |
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "api" middleware group. Make something great!
+| Here you can register central API routes for your application.
+| These routes are for tenant management and other central operations.
+| Tenant-specific routes are in routes/tenant.php
 |
 */
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
+// Ruta de prueba para la aplicación central
+Route::get('/central', function () {
+    return response()->json([
+        'message' => 'Central API is working',
+        'timestamp' => now(),
+    ]);
 });
 
-// Rutas públicas de autenticación
-Route::post('/login', [AuthController::class, 'login']);
-Route::middleware('auth:sanctum')->post('/logout', [AuthController::class, 'logout']);
-
-// Rutas protegidas para usuarios - requieren token válido
-Route::prefix('usuarios')->middleware('auth:sanctum')->group(function () {
-    Route::get('/listUsers', [UsuarioController::class, 'index']);
-    Route::post('/addUser', [UsuarioController::class, 'store']);
-    Route::get('/getUser/{id}', [UsuarioController::class, 'show']);
-    Route::put('/updateUser/{id}', [UsuarioController::class, 'update']);
-    Route::delete('/deleteUser/{id}', [UsuarioController::class, 'destroy']);
-});
-
-// Rutas protegidas para tareas - requieren token válido
-Route::prefix('tareas')->middleware('auth:sanctum')->group(function () {
-    Route::get('/', [TareaController::class, 'index']);
-    Route::post('/', [TareaController::class, 'store']);
-    Route::get('/export/pendientes', [TareaController::class, 'exportPendientes']);
-});
+// Aquí podremos agregar rutas para:
+// - Crear tenants
+// - Administración central
+// - Métricas globales
+// etc.
