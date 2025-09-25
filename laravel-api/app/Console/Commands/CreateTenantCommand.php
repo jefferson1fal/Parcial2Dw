@@ -107,7 +107,7 @@ class CreateTenantCommand extends Command
         // Run migrations with explicit connection
         Artisan::call('migrate', [
             '--database' => $conn,
-            '--path' => database_path('migrations/tenant'),
+            '--path' => database_path('tenant_migrations'),
             '--realpath' => true,
             '--force' => true,
         ]);

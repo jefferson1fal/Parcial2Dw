@@ -60,7 +60,7 @@ class ProvisionAllTenants extends Command
 
                 Artisan::call('migrate', [
                     '--database' => $conn,
-                    '--path' => database_path('migrations/tenant'),
+                    '--path' => database_path('tenant_migrations'),
                     '--realpath' => true,
                     '--force' => true,
                 ]);
