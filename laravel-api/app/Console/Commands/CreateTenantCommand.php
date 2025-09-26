@@ -40,8 +40,10 @@ class CreateTenantCommand extends Command
             return 1;
         }
 
-        // Dominio automático: {name}.localhost (el puerto 8000 se usa solo al acceder)
-        $domain = $name . '.localhost';
+    // Dominio para BD (solo subdominio). Usamos InitializeTenancyBySubdomain,
+    // por lo que en la tabla `domains.domain` debemos guardar SOLO el subdominio (p. ej. "empresa2").
+    // El host completo para acceder localmente será "{name}.localhost" (puerto 8000 al servir).
+    $subdomain = $name;
 
         try {
             // Buscar o crear el tenant (id = name por defecto)
@@ -50,17 +52,17 @@ class CreateTenantCommand extends Command
                 $tenant = Tenant::create(['id' => $tenantId]);
             }
 
-            // Asegurar el dominio asociado
-            if (! Domain::where('domain', $domain)->exists()) {
+            // Asegurar el dominio asociado (guardar SOLO el subdominio)
+            if (! Domain::where('domain', $subdomain)->exists()) {
                 Domain::create([
-                    'domain' => $domain,
+                    'domain' => $subdomain,
                     'tenant_id' => $tenant->getTenantKey(),
                 ]);
             }
 
             $this->info("✅ Tenant created successfully!");
             $this->line("   - Tenant ID: {$tenant->getTenantKey()}");
-            $this->line("   - Domain: {$domain}");
+            $this->line("   - Subdomain: {$subdomain}");
             $this->line("   - Database: tenant{$tenant->getTenantKey()}");
 
             // Ejecutar provisión inmediata: crear DB y migrar
@@ -84,7 +86,8 @@ class CreateTenantCommand extends Command
 
             $this->newLine();
             $this->info("🎉 Tenant listo!");
-            $this->line("   Accede en: http://{$domain}:8000");
+            $host = $subdomain . '.localhost';
+            $this->line("   Accede en: http://{$host}:8000");
 
             return 0;
 
