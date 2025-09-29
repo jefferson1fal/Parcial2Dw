@@ -20,13 +20,13 @@ class CreateTenantUser extends Command
         $password = $this->option('password') ?: 'password123';
         $role = $this->option('role') ?: 'admin';
 
-        $tenant = Tenant::find($tenantId);
+        $tenant = Tenant::find($tenantId); // Recupera tenant (ya debe existir)
         if (! $tenant) {
             $this->error("Tenant '{$tenantId}' not found");
             return 1;
         }
 
-        $created = null;
+        $created = null; // Ejecutamos dentro del contexto del tenant
         $tenant->run(function () use (&$created, $name, $email, $password, $role) {
             $created = Usuario::create([
                 'nombre' => $name,

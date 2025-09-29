@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\UsuarioController;
 use App\Http\Controllers\Api\AuthController; 
 use App\Http\Controllers\Api\TareaController; 
-use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\InitializeTenancyBySubdomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 
@@ -23,32 +22,44 @@ use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 |
 */
 
+// Grupo web básico (podrías agregar vistas por tenant si hiciera falta)
 Route::middleware([
-    'web',
-    InitializeTenancyBySubdomain::class,
-    PreventAccessFromCentralDomains::class,
+    'web',                             // Sesiones, cookies, CSRF, etc.
+    InitializeTenancyBySubdomain::class, // Resuelve el tenant según el subdominio recibido
+    PreventAccessFromCentralDomains::class, // Evita que se acceda a estas rutas usando el dominio central
 ])->group(function () {
     Route::get('/', function () {
-        return 'This is your multi-tenant application. The id of the current tenant is ' . tenant('id');
+        // Ejemplo simple para verificar qué tenant se está resolviendo
+        return 'Multi-tenant OK. Tenant actual: ' . tenant('id');
     });
 });
 
-// API Routes for Tenants
+// ==============================
+// RUTAS API (aisladas por tenant)
+// Prefijo /api. Cada request pasa primero por InitializeTenancyBySubdomain
+// para apuntar a la base de datos correcta antes de tocar controladores.
+// ==============================
 Route::prefix('api')->middleware([
     InitializeTenancyBySubdomain::class,
     PreventAccessFromCentralDomains::class,
 ])->group(function () {
     
-    // Ruta para obtener el usuario autenticado
+    // -----------------------
+    // Usuario autenticado
+    // -----------------------
     Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
         return $request->user();
     });
 
-    // Rutas públicas de autenticación
+    // -----------------------
+    // Autenticación (login público / logout protegido)
+    // -----------------------
     Route::post('/login', [AuthController::class, 'login']);
     Route::middleware('auth:sanctum')->post('/logout', [AuthController::class, 'logout']);
 
-    // Rutas protegidas para usuarios - requieren token válido
+    // -----------------------
+    // CRUD Usuarios (token requerido)
+    // -----------------------
     Route::prefix('usuarios')->middleware('auth:sanctum')->group(function () {
         Route::get('/listUsers', [UsuarioController::class, 'index']);
         Route::post('/addUser', [UsuarioController::class, 'store']);
@@ -57,7 +68,10 @@ Route::prefix('api')->middleware([
         Route::delete('/deleteUser/{id}', [UsuarioController::class, 'destroy']);
     });
 
-    // Rutas protegidas para tareas - requieren token válido
+    // -----------------------
+    // Tareas (token requerido)
+    // Exportación CSV de pendientes
+    // -----------------------
     Route::prefix('tareas')->middleware('auth:sanctum')->group(function () {
         Route::get('/', [TareaController::class, 'index']);
         Route::post('/', [TareaController::class, 'store']);

@@ -10,6 +10,8 @@ use App\Models\Usuario;
 
 class TareaController extends Controller
 {
+    // Controlador para CRUD básico + exportación CSV de tareas pendientes.
+    // Se decidió exportar manualmente para evitar dependencias adicionales.
     /**
      * Listado de tareas con usuario asignado
      */
@@ -40,6 +42,7 @@ class TareaController extends Controller
 
     /**
      * Crear nueva tarea
+     * Si no se envía 'estado', se aplica 'pendiente'.
      */
     public function store(Request $request)
     {
@@ -76,6 +79,7 @@ class TareaController extends Controller
 
     /**
      * Exportar tareas pendientes en CSV (sin dependencia de Excel)
+     * Incluye BOM UTF-8 para compatibilidad con Excel en Windows.
      */
     public function exportPendientes()
     {

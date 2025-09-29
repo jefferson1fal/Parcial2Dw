@@ -19,7 +19,7 @@ class NormalizeDomainsCommand extends Command
         $updated = 0;
 
         /** @var Domain $domain */
-        foreach (Domain::cursor() as $domain) {
+    foreach (Domain::cursor() as $domain) { // Recorre todos los dominios registrados
             $count++;
             $original = $domain->domain;
 
@@ -35,7 +35,7 @@ class NormalizeDomainsCommand extends Command
             $new = preg_replace('#^https?://#i', '', $new);
             $new = preg_replace('#:\\d+$#', '', $new);
 
-            if ($new !== $original) {
+            if ($new !== $original) { // Solo actualiza si hubo cambio real
                 $this->line("- {$original} -> {$new}");
                 if (! $dry) {
                     $domain->domain = $new;

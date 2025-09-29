@@ -10,8 +10,12 @@ use Illuminate\Validation\Rule;
 
 class UsuarioController extends Controller
 {
+    // Controlador CRUD para 'usuarios' dentro del contexto de un tenant.
+    // Todas las rutas que llegan aquí ya pasaron por InitializeTenancyBySubdomain
+    // y auth:sanctum (según la definición en routes/tenant.php).
     /**
-     * Display a listing of the resource.
+     * Listado completo de usuarios.
+     * (En un sistema grande agregarías paginación y filtros.)
      */
     public function index()
     {
@@ -27,7 +31,8 @@ class UsuarioController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Crear nuevo usuario.
+     * Valida campos y restringe rol permitido.
      */
     public function store(Request $request)
     {
@@ -38,9 +43,7 @@ class UsuarioController extends Controller
             'rol' => 'required|string',
         ]);
 
-        /**
-         * Validar que el rol sea 'admin' o 'usuario'
-         */
+    // Validar que el rol sea 'admin' o 'usuario'
         if (!in_array($validated['rol'], ['admin', 'usuario'])) {
             return response()->json([
                 'message' => 'El rol ingresado no es válido, debe ser "admin" o "usuario".',
@@ -88,7 +91,8 @@ class UsuarioController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+     * Actualizar usuario.
+     * Nota: Ejemplo de restricción -> sólo actualiza si el usuario actual es admin (simplificado).
      */
     public function update(Request $request, string $id)
     {
@@ -131,7 +135,8 @@ class UsuarioController extends Controller
 
 
     /**
-     * Remove the specified resource from storage.
+     * Eliminar usuario.
+     * Protege contra eliminación del último admin.
      */
     public function destroy(string $id)
     {

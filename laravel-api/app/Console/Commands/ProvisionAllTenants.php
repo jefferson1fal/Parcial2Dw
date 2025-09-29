@@ -33,7 +33,7 @@ class ProvisionAllTenants extends Command
     $dbManager = app(\Stancl\Tenancy\Database\DatabaseManager::class);
 
         $count = 0;
-        Tenant::chunk(50, function ($tenants) use (&$count, $dbManager, $seed) {
+        Tenant::chunk(50, function ($tenants) use (&$count, $dbManager, $seed) { // Procesa en lotes para no agotar memoria
             foreach ($tenants as $tenant) {
                 $count++;
                 $this->newLine();
@@ -41,7 +41,7 @@ class ProvisionAllTenants extends Command
 
                 // Create DB if not exists
                 $this->info(' - Ensuring database exists...');
-                try {
+                try { // Intentar crear BD y usuario asociado
                     (new \Stancl\Tenancy\Jobs\CreateDatabase($tenant))->handle($dbManager);
                 } catch (\Stancl\Tenancy\Exceptions\TenantDatabaseAlreadyExistsException $e) {
                     $this->line('   • Database already exists, skipping create.');
@@ -58,7 +58,7 @@ class ProvisionAllTenants extends Command
                 Config::set("database.connections.{$conn}", $config);
                 DB::purge($conn);
 
-                Artisan::call('migrate', [
+                Artisan::call('migrate', [ // Ejecuta migraciones tenant
                     '--database' => $conn,
                     '--path' => database_path('tenant_migrations'),
                     '--realpath' => true,

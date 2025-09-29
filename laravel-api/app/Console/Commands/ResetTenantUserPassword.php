@@ -18,14 +18,14 @@ class ResetTenantUserPassword extends Command
         $email = $this->argument('email');
         $password = (string) $this->option('password');
 
-        $tenant = Tenant::find($tenantId);
+        $tenant = Tenant::find($tenantId); // Buscar tenant objetivo
         if (! $tenant) {
             $this->error("Tenant '{$tenantId}' not found");
             return 1;
         }
 
         $updated = false;
-        $tenant->run(function () use ($email, $password, &$updated) {
+        $tenant->run(function () use ($email, $password, &$updated) { // Ejecutar dentro del contexto del tenant
             $user = Usuario::where('email', $email)->first();
             if (! $user) {
                 return; // not found

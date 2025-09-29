@@ -14,7 +14,7 @@ class ListTenantTables extends Command
     public function handle(): int
     {
         $tenantId = $this->argument('tenant_id');
-        $tenant = Tenant::find($tenantId);
+        $tenant = Tenant::find($tenantId); // Tenant debe existir
         if (! $tenant) {
             $this->error("Tenant '{$tenantId}' not found");
             return 1;
@@ -24,7 +24,7 @@ class ListTenantTables extends Command
         $this->info("Listing tables for tenant '{$tenantId}' (DB: {$dbName})");
 
         // Consulta directa a la BD del tenant por nombre
-        $tables = DB::select("SHOW TABLES FROM `{$dbName}`");
+    $tables = DB::select("SHOW TABLES FROM `{$dbName}`"); // Consulta directa a MySQL
         foreach ($tables as $row) {
             $values = array_values((array) $row);
             $this->line(' - ' . ($values[0] ?? json_encode($row)));

@@ -10,6 +10,8 @@ use App\Models\Usuario;
 
 class AuthController extends Controller
 {
+    // NOTA: El método register no está actualmente expuesto en las rutas públicas
+    // (solo se usa login/logout). Podría habilitarse si quisieras auto‑registro.
     /**
      * Registro de un nuevo usuario
      */
@@ -37,6 +39,8 @@ class AuthController extends Controller
 
     /**
      * Login de usuario existente
+     * Valida credenciales y emite un token personal Sanctum
+     * El token queda almacenado en la BD del tenant correspondiente
      */
     public function login(Request $request)
     {
@@ -64,7 +68,8 @@ class AuthController extends Controller
     }
 
     /**
-     * Logout (revocar tokens)
+     * Logout (revoca TODOS los tokens del usuario)
+     * Podrías refinar para revocar solo el token actual si lo deseas
      */
     public function logout(Request $request)
     {

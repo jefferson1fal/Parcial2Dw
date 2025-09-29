@@ -46,13 +46,13 @@ class CreateTenantCommand extends Command
     $subdomain = $name;
 
         try {
-            // Buscar o crear el tenant (id = name por defecto)
+            // 1. Buscar o crear el tenant (id = name por defecto)
             $tenant = Tenant::find($tenantId);
             if (! $tenant) {
                 $tenant = Tenant::create(['id' => $tenantId]);
             }
 
-            // Asegurar el dominio asociado (guardar SOLO el subdominio)
+            // 2. Asegurar el dominio asociado (guardar SOLO el subdominio)
             if (! Domain::where('domain', $subdomain)->exists()) {
                 Domain::create([
                     'domain' => $subdomain,
@@ -65,7 +65,7 @@ class CreateTenantCommand extends Command
             $this->line("   - Subdomain: {$subdomain}");
             $this->line("   - Database: tenant{$tenant->getTenantKey()}");
 
-            // Ejecutar provisión inmediata: crear DB y migrar
+            // 3. Provisión inmediata: crear DB y migrar
             $this->newLine();
             $this->info('🛠  Creando base de datos del tenant...');
             /** @var \Stancl\Tenancy\Database\DatabaseManager $databaseManager */
@@ -78,7 +78,7 @@ class CreateTenantCommand extends Command
                 $this->line('   • El usuario de BD ya existe, se continúa.');
             }
 
-            $this->info('📦 Ejecutando migraciones del tenant...');
+            $this->info('📦 Ejecutando migraciones del tenant...'); // Migrations en database/tenant_migrations
             $this->runMigrationsForTenant($tenant, (bool) $this->option('seed'));
 
             // Opcional: sembrar datos si se solicita

@@ -9,21 +9,19 @@ use Laravel\Sanctum\HasApiTokens;
 
 class Usuario extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable; // HasApiTokens habilita Sanctum
 
-    protected $table = 'usuarios'; // Nombre exacto de la tabla
+    protected $table = 'usuarios'; // Tabla en BD del tenant
 
     protected $fillable = [
-        'nombre',
-         'email',
-         'rol',
+        'nombre', // Nombre visible
+        'email',  // Único por tenant
+        'rol',    // admin | usuario
         'password'
-       
     ];
 
     // Ocultar el password al devolver el modelo en JSON
     protected $hidden = [
-        'password',
-       
+        'password', // Nunca exponer hash
     ];
 }
